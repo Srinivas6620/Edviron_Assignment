@@ -1,0 +1,54 @@
+' --- EDVIRON REVENUE ANALYTICS VBA DASHBOARD MACRO ---
+' Purpose: Apply dynamic filters to the Calc_Model sheet based on Dashboard inputs.
+' Instructions:
+' 1. Open your Excel file.
+' 2. Press Alt + F11 to open the VBA Editor.
+' 3. Go to Insert -> Module.
+' 4. Paste the following code into the module.
+' 5. Save the file as "Excel Macro-Enabled Workbook (*.xlsm)".
+' 6. Go back to the Dashboard and assign this macro to a button.
+
+Sub ApplyDashboardFilters()
+    Dim wsData As Worksheet
+    Dim wsDash As Worksheet
+    Dim startDate As Date
+    Dim endDate As Date
+    Dim partnerName As String
+    
+    Set wsData = ThisWorkbook.Sheets("Calc_Model")
+    Set wsDash = ThisWorkbook.Sheets("Dashboard")
+    
+    ' Read filter criteria from Dashboard (Adjust cell mapping if you move them)
+    ' Start Date: C14 | End Date: C15 | Institute: C17
+    On Error GoTo DateError
+    startDate = CDate(wsDash.Range("C14").Value)
+    endDate = CDate(wsDash.Range("C15").Value)
+    partnerName = wsDash.Range("C17").Value
+    
+    ' Reset any existing filters
+    wsData.AutoFilterMode = False
+    
+    ' Apply Filters
+    ' Column 3 is "Date & Time"
+    ' Column 22 is "Partner Name" (Institute)
+    
+    ' 1. Date Filter (Column 3)
+    wsData.Range("A1").AutoFilter Field:=3, Criteria1:=">=" & startDate, Operator:=xlAnd, Criteria2:="<=" & endDate
+    
+    ' 2. Institute Filter (Column 22)
+    If partnerName <> "All" Then
+        wsData.Range("A1").AutoFilter Field:=22, Criteria1:=partnerName
+    End If
+    
+    ' Refresh Dashboard Calculations (Subtotal formulas will update automatically)
+    wsDash.Calculate
+    
+    MsgBox "Filters Applied Successfully!" & vbCrLf & _
+           "Period: " & startDate & " to " & endDate & vbCrLf & _
+           "Institute: " & partnerName, vbInformation
+           
+    Exit Sub
+
+DateError:
+    MsgBox "Error: Please enter valid dates in cells C14 and C15 (Format: MM/DD/YYYY)", vbCritical
+End Sub
